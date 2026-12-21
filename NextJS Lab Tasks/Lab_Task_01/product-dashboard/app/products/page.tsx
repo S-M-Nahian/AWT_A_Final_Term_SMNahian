@@ -5,7 +5,19 @@ export default function Products() {
 
     return (
         <div>
-            <ProductCard product={products[0]} />
+            <h1>All Products</h1>
+
+            <div className="grid grid-cols-3">
+                {
+                    products.map((product) => (
+                        <ProductCard
+                            key={product.id}
+                            product={product}
+                        />
+                    ))
+                }
+            </div>
+
         </div>
     );
 }
