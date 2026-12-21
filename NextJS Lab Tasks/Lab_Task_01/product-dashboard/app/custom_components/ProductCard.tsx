@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "../types/product";
-//import styles from "./ProductCard.module.css";
+import styles from "./ProductCard.module.css";
 
 type ProductCardProps = {
     product: Product;
@@ -9,7 +9,7 @@ type ProductCardProps = {
 export default function ProductCard({ product }: ProductCardProps) {
 
     return (
-        <div>
+        <div className={styles.card}>
 
             <h2>{product.name}</h2>
 
