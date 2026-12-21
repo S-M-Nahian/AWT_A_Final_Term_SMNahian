@@ -1,0 +1,17 @@
+.card {
+    border: 1px solid var(--border-color);
+    padding: var(--card-padding);
+    border-radius: var(--card-radius);
+    box-shadow: 2px 2px 5px var(--shadow-color);
+    margin: 10px;
+}
+
+.card h2 {
+    font-size: var(--title-size);
+    font-weight: bold;
+}
+
+.card a {
+    color: var(--link-color);
+    text-decoration: underline;
+}
