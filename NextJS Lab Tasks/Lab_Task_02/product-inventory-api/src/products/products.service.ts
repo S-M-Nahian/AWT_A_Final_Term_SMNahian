@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Products } from './entities/products.entities.js';
 import { Repository, ILike } from 'typeorm';
@@ -29,49 +29,37 @@ export class ProductsService {
     }
     else
         {
-            return `Product with id ${id} found successfully.`;;
+            return product;
         } 
   }
 
-  async update(id: number, product: PartialUpdateProductDto): Promise<undefined | Products | string>
-  {
-    try
+  async update(id: number, product: PartialUpdateProductDto): Promise<string>
     {
         const res = (await this.productRepo.update(id, product)).affected;
-        if(res != undefined && res > 0)
-            {
-                return `Product with id ${id} updated successfully.`;
-            }
-            else
-                {
-                    return `Product with id ${id} not found.`;
-                }
-    }
-    catch(error)
-    {
-        throw new BadRequestException('Product not found');
-    }
-  }
 
-  async replace(id: number, product: UpdateProductDto): Promise<undefined | Products | string>
-  {
-    try
+        if (res != undefined && res > 0)
+        {
+            return `Product with id ${id} updated successfully.`;
+        }
+        else
+        {
+            throw new NotFoundException(`Product with id ${id} not found`);
+        }
+    }
+
+  async replace(id: number, product: UpdateProductDto): Promise<string>
     {
         const res = (await this.productRepo.update(id, product)).affected;
-        if(res != undefined && res > 0)
-            {
-                return `Product with id ${id} updated successfully.`;
-            }
-            else
-                {
-                    return `Product with id ${id} not found.`;
-                }
+
+        if (res != undefined && res > 0)
+        {
+            return `Product with id ${id} updated successfully.`;
+        }
+        else
+        {
+            throw new NotFoundException(`Product with id ${id} not found`);
+        }
     }
-    catch(error)
-    {
-        throw new BadRequestException('Product not found');
-    }
-  }
 
     async remove(id: number): Promise<string> 
     {

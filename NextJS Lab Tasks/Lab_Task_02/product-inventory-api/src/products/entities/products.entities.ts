@@ -9,8 +9,8 @@ export class Products {
     @Column()
     name: string;
 
-    @Column({nullable: true})
-    description?: string;
+   @Column({ type: 'varchar', nullable: true })
+    description: string | null;
 
     @Column({ type: 'decimal', precision: 10, scale: 2 })
     price: number;
