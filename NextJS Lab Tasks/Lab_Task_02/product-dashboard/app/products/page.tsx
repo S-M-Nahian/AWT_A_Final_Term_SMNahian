@@ -10,57 +10,90 @@ export default function ProductsPage()
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [keyword, setKeyword] = useState("");
 
-    useEffect(() => {
-
-        async function getProducts()
+    async function getProducts(search: string = "")
+    {
+        try
         {
-            try
+            const url = "http://localhost:4000/products";
+
+            if (search === "")
+            {
+                const response = await axios.get<Product[]>(url);
+
+                setProducts(response.data);
+            }
+            else
             {
                 const response = await axios.get<Product[]>(
-                    "http://localhost:4000/products"
+                    `${url}/search`,
+                    {
+                        params: { keyword: search }
+                    }
                 );
 
                 setProducts(response.data);
             }
-            catch
-            {
-                setError("Failed to load products");
-            }
-            finally
-            {
-                setLoading(false);
-            }
         }
+        catch
+        {
+            setError("Failed to load products");
+        }
+        finally
+        {
+            setLoading(false);
+        }
+    }
 
+    useEffect(() => {
         getProducts();
-
     }, []);
 
-    if (loading)
+    function searchProducts()
     {
-        return <h2>Loading...</h2>;
-    }
-
-    if (error)
-    {
-        return <h2>{error}</h2>;
-    }
-
-    if (products.length === 0)
-    {
-        return <h2>No products yet</h2>;
+        setLoading(true);
+        setError("");
+        getProducts(keyword.trim());
     }
 
     return (
         <div>
             <h1>All Products</h1>
 
-            <div className="grid grid-cols-3 gap-4">
-                {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-            </div>
+            <input
+                type="text"
+                placeholder="Search Product"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                className="border p-2"
+            />
+
+            <button
+                onClick={searchProducts}
+                disabled={loading}
+                className="border p-2"
+            >
+                Search
+            </button>
+
+            <br /><br />
+
+            {loading && <h2>Loading...</h2>}
+
+            {error && <h2>{error}</h2>}
+
+            {!loading && !error && products.length === 0 &&
+                <h2>No products yet</h2>
+            }
+
+            {!loading && !error &&
+                <div className="grid grid-cols-3 gap-4">
+                    {products.map((product) => (
+                        <ProductCard key={product.id} product={product} />
+                    ))}
+                </div>
+            }
         </div>
     );
 }

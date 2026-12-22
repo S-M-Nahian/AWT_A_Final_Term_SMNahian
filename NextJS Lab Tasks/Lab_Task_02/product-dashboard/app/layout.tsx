@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "./custom_components/Navbar";
 import "./globals.css";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
     title: "Product Inventory",
@@ -15,9 +16,11 @@ export default function RootLayout({ children }: {
         <html lang="en">
             <body>
 
+              <Suspense fallback={null}>
                 <Navbar />
+              </Suspense>
 
-                {children}
+{children}
 
             </body>
         </html>
