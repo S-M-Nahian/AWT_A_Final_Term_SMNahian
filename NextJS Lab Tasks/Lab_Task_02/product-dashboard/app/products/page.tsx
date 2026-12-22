@@ -4,6 +4,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import ProductCard from "../custom_components/ProductCard";
 import { Product } from "../types/product";
+import Link from "next/link";
 
 export default function ProductsPage()
 {
@@ -11,6 +12,7 @@ export default function ProductsPage()
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [keyword, setKeyword] = useState("");
+    const [categories, setCategories] = useState<string[]>([]);
 
     async function getProducts(search: string = "")
     {
@@ -18,11 +20,17 @@ export default function ProductsPage()
         {
             const url = "http://localhost:4000/products";
 
-            if (search === "")
+           if (search === "")
             {
                 const response = await axios.get<Product[]>(url);
 
                 setProducts(response.data);
+
+                const categoryNames = response.data.map(
+                    (product) => product.category
+                );
+
+                setCategories(Array.from(new Set(categoryNames)));
             }
             else
             {
@@ -78,6 +86,22 @@ export default function ProductsPage()
             </button>
 
             <br /><br />
+
+            <h2>Categories</h2>
+
+            <div className="flex gap-5">
+                {categories.map((category) => (
+                    <Link
+                        key={category}
+                        href={`/products/category/${encodeURIComponent(category)}`}
+                        className="text-blue-600 underline"
+                    >
+                        {category}
+                    </Link>
+                ))}
+            </div>
+
+            <br />
 
             {loading && <h2>Loading...</h2>}
 
