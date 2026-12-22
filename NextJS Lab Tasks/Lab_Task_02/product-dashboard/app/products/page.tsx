@@ -3,7 +3,8 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import ProductCard from "../custom_components/ProductCard";
-import { Product } from "../types/product";
+import ToggleActive from "../custom_components/ToggleActive";
+import type { Product } from "../types/product";
 import Link from "next/link";
 
 export default function ProductsPage()
@@ -20,7 +21,7 @@ export default function ProductsPage()
         {
             const url = "http://localhost:4000/products";
 
-           if (search === "")
+            if (search === "")
             {
                 const response = await axios.get<Product[]>(url);
 
@@ -65,14 +66,26 @@ export default function ProductsPage()
         getProducts(keyword.trim());
     }
 
+    function updateProduct(updatedProduct: Product)
+    {
+        setProducts((previousProducts) =>
+            previousProducts.map((product) =>
+                product.id === updatedProduct.id
+                    ? updatedProduct
+                    : product
+            )
+        );
+    }
+
     return (
         <div>
             <h1>All Products</h1>
+
             <Link href="/products/new" className="text-blue-600 underline">
                 Add Product
             </Link>
 
-                <br /><br />
+            <br /><br />
 
             <input
                 type="text"
@@ -118,9 +131,20 @@ export default function ProductsPage()
 
             {!loading && !error &&
                 <div className="grid grid-cols-3 gap-4">
+
                     {products.map((product) => (
-                        <ProductCard key={product.id} product={product} />
+                        <div key={product.id}>
+
+                            <ProductCard product={product} />
+
+                            <ToggleActive
+                                product={product}
+                                onUpdated={updateProduct}
+                            />
+
+                        </div>
                     ))}
+
                 </div>
             }
         </div>

@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import type { Product } from "../../types/product";
 import PriceStockForm from "../../custom_components/PriceStockForm";
+import ToggleActive from "../../custom_components/ToggleActive";
 
 export default function ProductDetails()
 {
@@ -76,6 +77,13 @@ export default function ProductDetails()
             <p>Status: {product.isActive ? "Active" : "Inactive"}</p>
             <p>Created At: {product.createdAt}</p>
             <p>Updated At: {product.updatedAt}</p>
+
+            <br /><br />
+
+            <ToggleActive
+                product={product}
+                onUpdated={setProduct}
+            />
 
             <br /><br />
 
