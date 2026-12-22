@@ -4,7 +4,8 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Product } from "../../types/product";
+import type { Product } from "../../types/product";
+import PriceStockForm from "../../custom_components/PriceStockForm";
 
 export default function ProductDetails()
 {
@@ -76,7 +77,14 @@ export default function ProductDetails()
             <p>Created At: {product.createdAt}</p>
             <p>Updated At: {product.updatedAt}</p>
 
-            <br />
+            <br /><br />
+
+            <PriceStockForm
+                product={product}
+                onUpdated={setProduct}
+            />
+
+            <br /><br />
 
             <Link href="/products" className="text-blue-600 underline">
                 Back to products
