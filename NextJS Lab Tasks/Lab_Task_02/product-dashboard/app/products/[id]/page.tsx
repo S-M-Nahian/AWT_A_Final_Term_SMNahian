@@ -80,6 +80,15 @@ export default function ProductDetails()
 
             <br /><br />
 
+            <Link
+                href={`/products/${product.id}/edit`}
+                className="text-blue-600 underline"
+            >
+                Edit Product
+            </Link>
+
+            <br /><br />
+
             <ToggleActive
                 product={product}
                 onUpdated={setProduct}

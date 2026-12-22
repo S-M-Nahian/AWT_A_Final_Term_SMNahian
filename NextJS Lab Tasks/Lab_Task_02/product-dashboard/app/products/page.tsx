@@ -10,10 +10,16 @@ import Link from "next/link";
 export default function ProductsPage()
 {
     const [products, setProducts] = useState<Product[]>([]);
+    const [allProducts, setAllProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [keyword, setKeyword] = useState("");
-    const [categories, setCategories] = useState<string[]>([]);
+    const [deleteError, setDeleteError] = useState("");
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+
+    const categories = Array.from(
+        new Set(allProducts.map((product) => product.category))
+    );
 
     async function getProducts(search: string = "")
     {
@@ -26,12 +32,7 @@ export default function ProductsPage()
                 const response = await axios.get<Product[]>(url);
 
                 setProducts(response.data);
-
-                const categoryNames = response.data.map(
-                    (product) => product.category
-                );
-
-                setCategories(Array.from(new Set(categoryNames)));
+                setAllProducts(response.data);
             }
             else
             {
@@ -63,6 +64,7 @@ export default function ProductsPage()
     {
         setLoading(true);
         setError("");
+        setDeleteError("");
         getProducts(keyword.trim());
     }
 
@@ -75,6 +77,54 @@ export default function ProductsPage()
                     : product
             )
         );
+    }
+
+    async function deleteProduct(id: number)
+    {
+        const confirmation = window.confirm(
+            "Are you sure you want to delete this product?"
+        );
+
+        if (!confirmation)
+        {
+            return;
+        }
+
+        try
+        {
+            setDeleteError("");
+            setDeletingId(id);
+
+            await axios.delete(
+                `http://localhost:4000/products/${id}`
+            );
+
+            setProducts((previousProducts) =>
+                previousProducts.filter((product) => product.id !== id)
+            );
+
+            setAllProducts((previousProducts) =>
+                previousProducts.filter((product) => product.id !== id)
+            );
+        }
+        catch (error)
+        {
+            if (axios.isAxiosError(error))
+            {
+                setDeleteError(
+                    error.response?.data?.message ||
+                    "Failed to delete product"
+                );
+            }
+            else
+            {
+                setDeleteError("Something went wrong");
+            }
+        }
+        finally
+        {
+            setDeletingId(null);
+        }
     }
 
     return (
@@ -97,7 +147,7 @@ export default function ProductsPage()
 
             <button
                 onClick={searchProducts}
-                disabled={loading}
+                disabled={loading || deletingId !== null}
                 className="border p-2"
             >
                 Search
@@ -125,6 +175,8 @@ export default function ProductsPage()
 
             {error && <h2>{error}</h2>}
 
+            {deleteError && <p className="text-red-500">{deleteError}</p>}
+
             {!loading && !error && products.length === 0 &&
                 <h2>No products yet</h2>
             }
@@ -141,6 +193,19 @@ export default function ProductsPage()
                                 product={product}
                                 onUpdated={updateProduct}
                             />
+
+                            <br />
+
+                            <button
+                                type="button"
+                                onClick={() => deleteProduct(product.id)}
+                                disabled={deletingId !== null}
+                                className="border p-2 text-red-600"
+                            >
+                                {deletingId === product.id
+                                    ? "Deleting..."
+                                    : "Delete"}
+                            </button>
 
                         </div>
                     ))}
