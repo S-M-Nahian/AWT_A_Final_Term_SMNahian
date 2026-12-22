@@ -68,6 +68,11 @@ export default function ProductsPage()
     return (
         <div>
             <h1>All Products</h1>
+            <Link href="/products/new" className="text-blue-600 underline">
+                Add Product
+            </Link>
+
+                <br /><br />
 
             <input
                 type="text"
