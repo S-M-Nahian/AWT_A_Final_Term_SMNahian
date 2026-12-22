@@ -1,32 +1,71 @@
-import { products } from "./data/products";
+"use client";
 
-export default function Home() {
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Product } from "./types/product";
+
+export default function Home()
+{
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+
+        async function getProducts()
+        {
+            try
+            {
+                const response = await axios.get<Product[]>(
+                    "http://localhost:4000/products"
+                );
+
+                setProducts(response.data);
+            }
+            catch
+            {
+                setError("Failed to load products");
+            }
+            finally
+            {
+                setLoading(false);
+            }
+        }
+
+        getProducts();
+
+    }, []);
+
+    if (loading)
+    {
+        return <h2>Loading...</h2>;
+    }
+
+    if (error)
+    {
+        return <h2>{error}</h2>;
+    }
 
     const totalProducts = products.length;
 
-    let activeProducts = 0;
-    let totalStock = 0;
+    const activeProducts = products.filter(
+        (product) => product.isActive
+    ).length;
 
-    for (const product of products) {
-
-        if (product.isActive) {
-            activeProducts++;
-        }
-
-        totalStock = totalStock + product.stock;
-    }
+    const totalStock = products.reduce(
+        (total, product) => total + product.stock, 0
+    );
 
     return (
         <div>
-            <h1>Product Inventory Management System</h1>
+            <h1>Product Inventory Dashboard</h1>
+            <p>Manage your products and inventory.</p>
 
-            <p>Manage your products easily.</p>
+            <br />
 
-            <p>Total Products: {totalProducts}</p>
-
-            <p>Active Products: {activeProducts}</p>
-
-            <p>Total Stock: {totalStock}</p>
+            <h2>Total Products: {totalProducts}</h2>
+            <h2>Active Products: {activeProducts}</h2>
+            <h2>Total Stock: {totalStock}</h2>
         </div>
     );
 }
