@@ -1,23 +1,29 @@
+"use client";
+
 import axios from "axios";
 import { useState } from "react";
-import type { Product } from "../types/product";
+import { Product } from "../types/product";
+import Button from "./Button";
 
 type ToggleActiveProps = {
     product: Product;
     onUpdated: (product: Product) => void;
-}
+};
 
-export default function ToggleActive({ product, onUpdated }: ToggleActiveProps)
+export default function ToggleActive({
+    product,
+    onUpdated
+}: ToggleActiveProps)
 {
-    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
     async function toggleProduct()
     {
         try
         {
-            setError("");
             setLoading(true);
+            setError("");
 
             const url = `http://localhost:4000/products/${product.id}`;
 
@@ -31,10 +37,16 @@ export default function ToggleActive({ product, onUpdated }: ToggleActiveProps)
         {
             if (axios.isAxiosError(error))
             {
-                setError(
-                    error.response?.data?.message ||
-                    "Failed to update product status"
-                );
+                const message = error.response?.data?.message;
+
+                if (Array.isArray(message))
+                {
+                    setError(message.join(", "));
+                }
+                else
+                {
+                    setError(message || "Failed to toggle product");
+                }
             }
             else
             {
@@ -49,18 +61,22 @@ export default function ToggleActive({ product, onUpdated }: ToggleActiveProps)
 
     return (
         <div>
-
-            {error && <p className="text-red-500">{error}</p>}
-
-            <button
-                type="button"
+            <Button
+                variant="secondary"
                 onClick={toggleProduct}
                 disabled={loading}
-                className="border p-2"
             >
                 {loading ? "Updating..." : "Toggle Active"}
-            </button>
+            </Button>
 
+            {error && (
+                <div
+                    role="alert"
+                    className="bg-red-100 text-red-700 border border-red-400 rounded-lg p-3 mt-3 dark:bg-red-950 dark:text-red-200"
+                >
+                    {error}
+                </div>
+            )}
         </div>
     );
 }
