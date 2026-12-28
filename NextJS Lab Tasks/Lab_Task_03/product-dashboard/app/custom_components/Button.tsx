@@ -21,3 +21,27 @@ export default function Button({
         danger: "bg-red-600 text-white enabled:hover:bg-red-700"
     };
 
+    return (
+        <button
+            type={type}
+            disabled={disabled}
+            className={`
+                px-4 py-2
+                rounded-lg
+                font-medium
+                transition-colors
+                duration-200
+                focus-visible:outline-2
+                focus-visible:outline-offset-2
+                focus-visible:outline-brand
+                disabled:opacity-50
+                disabled:cursor-not-allowed
+                ${styles[variant]}
+                ${className}
+            `}
+            {...props}
+        >
+            {children}
+        </button>
+    );
+}
