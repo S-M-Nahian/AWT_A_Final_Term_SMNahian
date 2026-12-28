@@ -1,75 +1,119 @@
 "use client";
 
 import axios from "axios";
-import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import ProductCard from "../../../custom_components/ProductCard";
-import { Product } from "../../../types/product";
+import type { Product } from "../../../types/product";
 
-export default function CategoryProducts()
+export default function CategoryPage()
+{
+    return (
+        <Suspense fallback={<p role="status">Loading...</p>}>
+            <CategoryProducts />
+        </Suspense>
+    );
+}
+
+function CategoryProducts()
 {
     const { category } = useParams<{ category: string }>();
 
     const categoryName = decodeURIComponent(category);
 
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [products, setProducts] = useState<Product[] | null>(null);
     const [error, setError] = useState("");
 
     useEffect(() => {
+        const controller = new AbortController();
 
         async function getProducts()
         {
             try
             {
+                const url = "http://localhost:4000/products/category";
+
                 const response = await axios.get<Product[]>(
-                    `http://localhost:4000/products/category/${encodeURIComponent(categoryName)}`
+                    `${url}/${encodeURIComponent(categoryName)}`,
+                    {
+                        signal: controller.signal
+                    }
                 );
 
                 setProducts(response.data);
             }
-            catch
+            catch (error)
             {
-                setError("Failed to load products");
-            }
-            finally
-            {
-                setLoading(false);
+                if (controller.signal.aborted) return;
+
+                const message = axios.isAxiosError(error)
+                    ? error.response?.data?.message
+                    : null;
+
+                setError(
+                    Array.isArray(message)
+                        ? message.join(", ")
+                        : message || "Failed to load products"
+                );
             }
         }
 
         getProducts();
 
+        return () => controller.abort();
+
     }, [categoryName]);
 
-    if (loading)
-    {
-        return <h2>Loading...</h2>;
-    }
-
-    if (error)
-    {
-        return <h2>{error}</h2>;
-    }
-
     return (
-        <div>
-            <h1>Category: {categoryName}</h1>
+        <div className="space-y-6 dark:text-white">
 
-            {products.length === 0 && <h2>No products found</h2>}
-
-            <div className="grid grid-cols-3 gap-4">
-                {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-            </div>
-
-            <br />
-
-            <Link href="/products" className="text-blue-600 underline">
-                Back to products
+            <Link
+                href="/products"
+                className="text-brand hover:underline dark:text-blue-300"
+            >
+                ← Back to Products
             </Link>
+
+            <h1 className="text-2xl font-bold text-brand-dark sm:text-3xl dark:text-white">
+                Category: {categoryName}
+            </h1>
+
+            {error && (
+                <p
+                    role="alert"
+                    className="rounded-lg bg-red-100 p-4 text-red-800 dark:bg-red-950 dark:text-red-200"
+                >
+                    {error}
+                </p>
+            )}
+
+            {!error && products === null && (
+                <p role="status">Loading...</p>
+            )}
+
+            {products?.length === 0 && (
+                <p className="py-8 text-center">
+                    No products in this category
+                </p>
+            )}
+
+            {products && products.length > 0 && (
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+                    {products.map((product) => (
+
+                        <ProductCard
+                            key={product.id}
+                            product={product}
+                        />
+
+                    ))}
+
+                </div>
+            )}
+
         </div>
     );
 }
