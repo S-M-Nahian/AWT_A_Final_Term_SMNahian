@@ -1,10 +1,11 @@
 "use client";
 
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import ProductCard from "../custom_components/ProductCard";
 import ToggleActive from "../custom_components/ToggleActive";
-import type { Product } from "../types/product";
+import Button from "../custom_components/Button";
+import { Product } from "../types/product";
 import Link from "next/link";
 
 export default function ProductsPage()
@@ -18,8 +19,16 @@ export default function ProductsPage()
     const [deletingId, setDeletingId] = useState<number | null>(null);
 
     const categories = Array.from(
-        new Set(allProducts.map((product) => product.category))
+        new Set(
+            allProducts.map((product) => product.category)
+        )
     );
+
+    const errorStyle = `
+        bg-red-100 text-red-700 border border-red-400
+        rounded-lg p-4
+        dark:bg-red-950 dark:text-red-200
+    `;
 
     async function getProducts(search: string = "")
     {
@@ -46,9 +55,25 @@ export default function ProductsPage()
                 setProducts(response.data);
             }
         }
-        catch
+        catch (error)
         {
-            setError("Failed to load products");
+            if (axios.isAxiosError(error))
+            {
+                const message = error.response?.data?.message;
+
+                if (Array.isArray(message))
+                {
+                    setError(message.join(", "));
+                }
+                else
+                {
+                    setError(message || "Failed to load products");
+                }
+            }
+            else
+            {
+                setError("Something went wrong");
+            }
         }
         finally
         {
@@ -60,18 +85,29 @@ export default function ProductsPage()
         getProducts();
     }, []);
 
-    function searchProducts()
+    function searchProducts(e: SyntheticEvent<HTMLFormElement>)
     {
+        e.preventDefault();
+
         setLoading(true);
         setError("");
         setDeleteError("");
+
         getProducts(keyword.trim());
     }
 
     function updateProduct(updatedProduct: Product)
     {
-        setProducts((previousProducts) =>
-            previousProducts.map((product) =>
+        setProducts((previous) =>
+            previous.map((product) =>
+                product.id === updatedProduct.id
+                    ? updatedProduct
+                    : product
+            )
+        );
+
+        setAllProducts((previous) =>
+            previous.map((product) =>
                 product.id === updatedProduct.id
                     ? updatedProduct
                     : product
@@ -81,11 +117,11 @@ export default function ProductsPage()
 
     async function deleteProduct(id: number)
     {
-        const confirmation = window.confirm(
+        const confirmed = window.confirm(
             "Are you sure you want to delete this product?"
         );
 
-        if (!confirmation)
+        if (!confirmed)
         {
             return;
         }
@@ -99,22 +135,28 @@ export default function ProductsPage()
                 `http://localhost:4000/products/${id}`
             );
 
-            setProducts((previousProducts) =>
-                previousProducts.filter((product) => product.id !== id)
+            setProducts((previous) =>
+                previous.filter((product) => product.id !== id)
             );
 
-            setAllProducts((previousProducts) =>
-                previousProducts.filter((product) => product.id !== id)
+            setAllProducts((previous) =>
+                previous.filter((product) => product.id !== id)
             );
         }
         catch (error)
         {
             if (axios.isAxiosError(error))
             {
-                setDeleteError(
-                    error.response?.data?.message ||
-                    "Failed to delete product"
-                );
+                const message = error.response?.data?.message;
+
+                if (Array.isArray(message))
+                {
+                    setDeleteError(message.join(", "));
+                }
+                else
+                {
+                    setDeleteError(message || "Failed to delete product");
+                }
             }
             else
             {
@@ -128,90 +170,145 @@ export default function ProductsPage()
     }
 
     return (
-        <div>
-            <h1>All Products</h1>
+        <div className="space-y-6 dark:text-white">
 
-            <Link href="/products/new" className="text-blue-600 underline">
-                Add Product
-            </Link>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-            <br /><br />
+                <h1 className="text-3xl font-bold text-brand-dark dark:text-white">
+                    All Products
+                </h1>
 
-            <input
-                type="text"
-                placeholder="Search Product"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                className="border p-2"
-            />
+                <Link
+                    href="/products/new"
+                    className="bg-brand text-white px-5 py-2 rounded-lg text-center font-medium hover:bg-brand-dark hover:text-white transition-colors"
+                >
+                    + Add Product
+                </Link>
 
-            <button
-                onClick={searchProducts}
-                disabled={loading || deletingId !== null}
-                className="border p-2"
-            >
-                Search
-            </button>
-
-            <br /><br />
-
-            <h2>Categories</h2>
-
-            <div className="flex gap-5">
-                {categories.map((category) => (
-                    <Link
-                        key={category}
-                        href={`/products/category/${encodeURIComponent(category)}`}
-                        className="text-blue-600 underline"
-                    >
-                        {category}
-                    </Link>
-                ))}
             </div>
 
-            <br />
+            <form
+                onSubmit={searchProducts}
+                className="flex flex-col sm:flex-row gap-3"
+            >
+                <div className="flex-1">
 
-            {loading && <h2>Loading...</h2>}
+                    <label htmlFor="search" className="sr-only">
+                        Search Product
+                    </label>
 
-            {error && <h2>{error}</h2>}
+                    <input
+                        id="search"
+                        type="search"
+                        placeholder="Search Product"
+                        value={keyword}
+                        onChange={(e) => setKeyword(e.target.value)}
+                        className="w-full border border-gray-400 rounded-lg p-3 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand"
+                    />
 
-            {deleteError && <p className="text-red-500">{deleteError}</p>}
+                </div>
 
-            {!loading && !error && products.length === 0 &&
-                <h2>No products yet</h2>
-            }
+                <Button
+                    variant="primary"
+                    type="submit"
+                    disabled={loading || deletingId !== null}
+                >
+                    {loading ? "Searching..." : "Search"}
+                </Button>
 
-            {!loading && !error &&
-                <div className="grid grid-cols-3 gap-4">
+            </form>
 
-                    {products.map((product) => (
-                        <div key={product.id}>
+            <div>
 
-                            <ProductCard product={product} />
+                <h2 className="text-xl font-semibold mb-3">
+                    Categories
+                </h2>
 
-                            <ToggleActive
-                                product={product}
-                                onUpdated={updateProduct}
-                            />
+                <div className="flex flex-wrap gap-3">
 
-                            <br />
+                    {categories.map((category) => (
 
-                            <button
-                                type="button"
-                                onClick={() => deleteProduct(product.id)}
-                                disabled={deletingId !== null}
-                                className="border p-2 text-red-600"
-                            >
-                                {deletingId === product.id
-                                    ? "Deleting..."
-                                    : "Delete"}
-                            </button>
+                        <Link
+                            key={category}
+                            href={`/products/category/${encodeURIComponent(category)}`}
+                            className="bg-blue-100 text-brand-dark px-4 py-2 rounded-full font-medium hover:bg-brand hover:text-white transition-colors dark:bg-slate-700 dark:text-white dark:hover:bg-brand"
+                        >
+                            {category}
+                        </Link>
 
-                        </div>
                     ))}
 
                 </div>
-            }
+
+            </div>
+
+            {loading && (
+                <h2 className="text-center text-xl py-10">
+                    Loading...
+                </h2>
+            )}
+
+            {error && (
+                <div role="alert" className={errorStyle}>
+                    {error}
+                </div>
+            )}
+
+            {deleteError && (
+                <div role="alert" className={errorStyle}>
+                    {deleteError}
+                </div>
+            )}
+
+            {!loading && !error && products.length === 0 && (
+                <div className="text-center py-10 text-gray-500 dark:text-gray-300">
+                    <h2 className="text-xl font-medium">
+                        No products found
+                    </h2>
+                </div>
+            )}
+
+            {!loading && !error && (
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    {products.map((product) => (
+
+                        <div
+                            key={product.id}
+                            className="flex flex-col gap-3 min-w-0"
+                        >
+
+                            <ProductCard product={product} />
+
+                            <div className="flex flex-wrap items-start gap-3 mt-auto">
+
+                                <ToggleActive
+                                    product={product}
+                                    onUpdated={updateProduct}
+                                />
+
+                                <Button
+                                    variant="danger"
+                                    onClick={() => deleteProduct(product.id)}
+                                    disabled={deletingId !== null}
+                                >
+                                    {deletingId === product.id
+                                        ? "Deleting..."
+                                        : "Delete"
+                                    }
+                                </Button>
+
+                            </div>
+
+                        </div>
+
+                    ))}
+
+                </div>
+
+            )}
+
         </div>
     );
 }
