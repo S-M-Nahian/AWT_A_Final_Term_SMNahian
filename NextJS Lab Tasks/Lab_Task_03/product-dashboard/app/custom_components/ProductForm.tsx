@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Product } from "../types/product";
+import Button from "./Button";
 
 export type ProductFormData = {
     name: string;
@@ -10,14 +11,17 @@ export type ProductFormData = {
     stock?: number;
     category: string;
     isActive?: boolean;
-}
+};
 
 type ProductFormProps = {
     initialData?: Product;
     onSubmit: (data: ProductFormData) => Promise<void>;
-}
+};
 
-export default function ProductForm({ initialData, onSubmit }: ProductFormProps)
+export default function ProductForm({
+    initialData,
+    onSubmit
+}: ProductFormProps)
 {
     const [name, setName] = useState(initialData?.name ?? "");
     const [description, setDescription] = useState(initialData?.description ?? "");
@@ -25,8 +29,19 @@ export default function ProductForm({ initialData, onSubmit }: ProductFormProps)
     const [stock, setStock] = useState(initialData?.stock.toString() ?? "");
     const [category, setCategory] = useState(initialData?.category ?? "");
     const [isActive, setIsActive] = useState(initialData?.isActive);
+    const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(e: React.FormEvent<HTMLFormElement>)
+    const inputStyle = `
+        w-full border border-gray-400 rounded-lg p-3
+        bg-white dark:bg-slate-700 dark:text-white
+        focus:outline-none focus:ring-2 focus:ring-brand
+        user-invalid:border-red-500
+        aria-[invalid=true]:border-red-500
+    `;
+
+    const labelStyle = "block font-medium mb-2";
+
+    async function handleSubmit(e: SyntheticEvent<HTMLFormElement>)
     {
         e.preventDefault();
 
@@ -55,77 +70,139 @@ export default function ProductForm({ initialData, onSubmit }: ProductFormProps)
             data.isActive = isActive;
         }
 
-        await onSubmit(data);
+        try
+        {
+            setLoading(true);
+            await onSubmit(data);
+        }
+        finally
+        {
+            setLoading(false);
+        }
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form
+            onSubmit={handleSubmit}
+            className="max-w-2xl mx-auto bg-white dark:bg-slate-800 dark:text-white p-6 rounded-xl shadow-md space-y-5"
+        >
+            <div>
+                <label htmlFor="name" className={labelStyle}>
+                    Product Name
+                </label>
 
-            <label>Name:</label>
-            <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="border"
-            />
+                <input
+                    id="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter product name"
+                    className={inputStyle}
+                    aria-invalid={name !== "" && name.trim() === ""}
+                    required
+                />
+            </div>
 
-            <br /><br />
+            <div>
+                <label htmlFor="description" className={labelStyle}>
+                    Description
+                </label>
 
-            <label>Description:</label>
-            <input
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="border"
-            />
+                <textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Enter product description"
+                    className={inputStyle}
+                    rows={3}
+                />
+            </div>
 
-            <br /><br />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-            <label>Price:</label>
-            <input
-                type="number"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="border"
-                required
-            />
+                <div>
+                    <label htmlFor="price" className={labelStyle}>
+                        Price
+                    </label>
 
-            <br /><br />
+                    <input
+                        id="price"
+                        type="number"
+                        step="0.01"
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                        placeholder="Enter price"
+                        className={inputStyle}
+                        aria-invalid={price !== "" && Number(price) <= 0}
+                        required
+                    />
+                </div>
 
-            <label>Stock:</label>
-            <input
-                type="number"
-                value={stock}
-                onChange={(e) => setStock(e.target.value)}
-                className="border"
-                required={!!initialData}
-            />
+                <div>
+                    <label htmlFor="stock" className={labelStyle}>
+                        Stock
+                    </label>
 
-            <br /><br />
+                    <input
+                        id="stock"
+                        type="number"
+                        value={stock}
+                        onChange={(e) => setStock(e.target.value)}
+                        placeholder="Enter stock"
+                        className={inputStyle}
+                        aria-invalid={stock !== "" && Number(stock) < 0}
+                        required={!!initialData}
+                    />
+                </div>
 
-            <label>Category:</label>
-            <input
-                type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="border"
-            />
+            </div>
 
-            <br /><br />
+            <div>
+                <label htmlFor="category" className={labelStyle}>
+                    Category
+                </label>
 
-            <label>Active:</label>
-            <input
-                type="checkbox"
-                checked={isActive ?? true}
-                onChange={(e) => setIsActive(e.target.checked)}
-            />
+                <input
+                    id="category"
+                    type="text"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    placeholder="Enter category"
+                    className={inputStyle}
+                    aria-invalid={category !== "" && category.trim() === ""}
+                    required
+                />
+            </div>
 
-            <br /><br />
+            <div className="flex items-center gap-3">
 
-            <button type="submit" className="border p-2">
-                {initialData ? "Update Product" : "Add Product"}
-            </button>
+                <input
+                    id="isActive"
+                    type="checkbox"
+                    checked={isActive ?? true}
+                    onChange={(e) => setIsActive(e.target.checked)}
+                    className="w-5 h-5 accent-brand focus:ring-2 focus:ring-brand"
+                />
+
+                <label htmlFor="isActive" className="font-medium">
+                    Active
+                </label>
+
+            </div>
+
+            <Button
+                variant="primary"
+                type="submit"
+                disabled={loading}
+                className="w-full"
+            >
+                {loading
+                    ? "Saving..."
+                    : initialData
+                        ? "Update Product"
+                        : "Add Product"
+                }
+            </Button>
 
         </form>
     );
