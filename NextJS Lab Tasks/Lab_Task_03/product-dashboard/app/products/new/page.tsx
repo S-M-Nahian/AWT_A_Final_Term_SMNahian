@@ -1,11 +1,12 @@
 "use client";
 
 import axios from "axios";
-import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import ProductForm, { ProductFormData } from "../../custom_components/ProductForm";
+import { useState } from "react";
+import ProductForm, { type ProductFormData } from "../../custom_components/ProductForm";
 
-export default function AddProduct()
+export default function NewProductPage()
 {
     const router = useRouter();
 
@@ -13,10 +14,10 @@ export default function AddProduct()
 
     async function createProduct(data: ProductFormData)
     {
+        setErrors([]);
+
         try
         {
-            setErrors([]);
-
             await axios.post(
                 "http://localhost:4000/products",
                 data
@@ -26,35 +27,42 @@ export default function AddProduct()
         }
         catch (error)
         {
-            if (axios.isAxiosError(error))
-            {
-                const message = error.response?.data?.message;
+            const message = axios.isAxiosError(error)
+                ? error.response?.data?.message
+                : null;
 
-                if (Array.isArray(message))
-                {
-                    setErrors(message);
-                }
-                else
-                {
-                    setErrors([message || "Failed to create product"]);
-                }
-            }
-            else
-            {
-                setErrors(["Something went wrong"]);
-            }
+            setErrors(
+                Array.isArray(message)
+                    ? message
+                    : [message || "Failed to create product"]
+            );
         }
     }
 
     return (
-        <div>
-            <h1>Add Product</h1>
+        <div className="mx-auto max-w-2xl space-y-5 dark:text-white">
 
-            {errors.map((error, index) => (
-                <p key={index} className="text-red-500">
-                    {error}
-                </p>
-            ))}
+            <Link
+                href="/products"
+                className="text-brand hover:underline dark:text-blue-300"
+            >
+                ← Back to Products
+            </Link>
+
+            <h1 className="text-2xl font-bold text-brand-dark sm:text-3xl dark:text-white">
+                Add Product
+            </h1>
+
+            {errors.length > 0 && (
+                <div
+                    role="alert"
+                    className="rounded-lg bg-red-100 p-4 text-red-800 dark:bg-red-950 dark:text-red-200"
+                >
+                    {errors.map((message, index) => (
+                        <p key={index}>{message}</p>
+                    ))}
+                </div>
+            )}
 
             <ProductForm onSubmit={createProduct} />
 
