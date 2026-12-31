@@ -16,6 +16,7 @@ export default function ProductsPage()
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [keyword, setKeyword] = useState("");
+    const [query, setQuery] = useState({ keyword: "" });
     const [deleteError, setDeleteError] = useState("");
     const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -31,60 +32,69 @@ export default function ProductsPage()
         dark:bg-red-950 dark:text-red-200
     `;
 
-    async function getProducts(search: string = "")
-    {
-        try
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        const hasKeyword = query.keyword !== "";
+
+        async function getProducts()
         {
-            const url = "http://localhost:4000/products";
-
-            if (search === "")
+            try
             {
-                const response = await axios.get<Product[]>(url);
+                const url = "http://localhost:4000/products";
 
-                setProducts(response.data);
-                setAllProducts(response.data);
-            }
-            else
-            {
                 const response = await axios.get<Product[]>(
-                    `${url}/search`,
+                    hasKeyword ? `${url}/search` : url,
                     {
-                        params: { keyword: search }
+                        signal,
+                        params: hasKeyword ? query : undefined
                     }
                 );
 
-                setProducts(response.data);
-            }
-        }
-        catch (error)
-        {
-            if (axios.isAxiosError(error))
-            {
-                const message = error.response?.data?.message;
+                if (signal.aborted) return;
 
-                if (Array.isArray(message))
+                setProducts(response.data);
+
+                if (!hasKeyword)
                 {
-                    setError(message.join(", "));
+                    setAllProducts(response.data);
+                }
+            }
+            catch (error)
+            {
+                if (signal.aborted) return;
+
+                if (axios.isAxiosError(error))
+                {
+                    const message = error.response?.data?.message;
+
+                    if (Array.isArray(message))
+                    {
+                        setError(message.join(", "));
+                    }
+                    else
+                    {
+                        setError(message || "Failed to load products");
+                    }
                 }
                 else
                 {
-                    setError(message || "Failed to load products");
+                    setError("Something went wrong");
                 }
             }
-            else
+            finally
             {
-                setError("Something went wrong");
+                if (!signal.aborted)
+                {
+                    setLoading(false);
+                }
             }
         }
-        finally
-        {
-            setLoading(false);
-        }
-    }
 
-    useEffect(() => {
         getProducts();
-    }, []);
+
+        return () => controller.abort();
+    }, [query]);
 
     function searchProducts(e: SyntheticEvent<HTMLFormElement>)
     {
@@ -94,7 +104,8 @@ export default function ProductsPage()
         setError("");
         setDeleteError("");
 
-        getProducts(keyword.trim());
+        // A new query lets the same search run again after a failed request.
+        setQuery({ keyword: keyword.trim() });
     }
 
     function updateProduct(updatedProduct: Product)
