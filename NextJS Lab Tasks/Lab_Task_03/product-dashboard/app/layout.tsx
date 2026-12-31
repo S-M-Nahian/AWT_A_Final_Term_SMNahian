@@ -8,6 +8,24 @@ export const metadata: Metadata = {
     description: "Manage products and inventory",
 };
 
+const themeScript = `
+    (() => {
+        let isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        try {
+            const theme = localStorage.getItem("theme");
+
+            if (theme === "dark" || theme === "light") {
+                isDark = theme === "dark";
+            }
+        } catch {
+            // Keep the system preference if storage is blocked.
+        }
+
+        document.documentElement.classList.toggle("dark", isDark);
+    })();
+`;
+
 export default function RootLayout({
     children
 }: {
@@ -15,7 +33,11 @@ export default function RootLayout({
 })
 {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
+
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
 
             <body className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
 
