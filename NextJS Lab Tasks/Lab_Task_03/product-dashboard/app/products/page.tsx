@@ -5,6 +5,7 @@ import { useEffect, useState, type SyntheticEvent } from "react";
 import ProductCard from "../custom_components/ProductCard";
 import ToggleActive from "../custom_components/ToggleActive";
 import Button from "../custom_components/Button";
+import ProductSkeleton from "../custom_components/ProductSkeleton";
 import { Product } from "../types/product";
 import Link from "next/link";
 
@@ -242,11 +243,7 @@ export default function ProductsPage()
 
             </div>
 
-            {loading && (
-                <h2 className="text-center text-xl py-10">
-                    Loading...
-                </h2>
-            )}
+            {loading && <ProductSkeleton />}
 
             {error && (
                 <div role="alert" className={errorStyle}>
