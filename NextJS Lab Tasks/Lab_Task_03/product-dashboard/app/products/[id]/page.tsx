@@ -6,12 +6,13 @@ import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import PriceStockForm from "../../custom_components/PriceStockForm";
 import ToggleActive from "../../custom_components/ToggleActive";
+import ProductSkeleton from "../../custom_components/ProductSkeleton";
 import type { Product } from "../../types/product";
 
 export default function ProductDetailsPage()
 {
     return (
-        <Suspense fallback={<p role="status">Loading...</p>}>
+        <Suspense fallback={<ProductSkeleton count={1} />}>
             <ProductDetails />
         </Suspense>
     );
@@ -98,7 +99,7 @@ function ProductDetails()
 
     if (!product)
     {
-        return <p role="status">Loading...</p>;
+        return <ProductSkeleton count={1} />;
     }
 
     return (
