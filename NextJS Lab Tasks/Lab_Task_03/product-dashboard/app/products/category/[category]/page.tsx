@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import ProductCard from "../../../custom_components/ProductCard";
+import ProductSkeleton from "../../../custom_components/ProductSkeleton";
 import type { Product } from "../../../types/product";
 
 export default function CategoryPage()
 {
     return (
-        <Suspense fallback={<p role="status">Loading...</p>}>
+        <Suspense fallback={<ProductSkeleton />}>
             <CategoryProducts />
         </Suspense>
     );
@@ -89,7 +90,7 @@ function CategoryProducts()
             )}
 
             {!error && products === null && (
-                <p role="status">Loading...</p>
+                <ProductSkeleton />
             )}
 
             {products?.length === 0 && (
