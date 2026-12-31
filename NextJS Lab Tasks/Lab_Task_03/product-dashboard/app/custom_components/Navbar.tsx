@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Button from "./Button";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar()
 {
@@ -88,6 +89,8 @@ export default function Navbar()
                                 </Link>
                             );
                         })}
+
+                        <ThemeToggle />
 
                     </div>
 
