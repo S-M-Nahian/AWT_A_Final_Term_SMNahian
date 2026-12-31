@@ -15,6 +15,7 @@ export default function Navbar()
     const links = [
         { name: "Home", href: "/" },
         { name: "Products", href: "/products" },
+        { name: "Rendering", href: "/rendering" },
         { name: "About", href: "/about" },
         { name: "Help", href: "/help" }
     ];
@@ -55,7 +56,7 @@ export default function Navbar()
                             ${menuOpen ? "flex" : "hidden"}
                             flex-col md:flex md:flex-row
                             w-full md:w-auto
-                            gap-3
+                            gap-3 md:gap-1 lg:gap-3
                             mt-4 md:mt-0
                             md:items-center
                         `}
@@ -74,7 +75,7 @@ export default function Navbar()
                                     href={link.href}
                                     onClick={() => setMenuOpen(false)}
                                     className={`
-                                        px-4 py-2
+                                        px-4 py-2 md:px-2 lg:px-4
                                         rounded-lg
                                         font-medium
                                         transition-colors
