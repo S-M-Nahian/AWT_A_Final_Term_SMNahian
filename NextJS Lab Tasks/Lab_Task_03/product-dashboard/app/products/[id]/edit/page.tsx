@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import ProductForm, { type ProductFormData } from "../../../custom_components/ProductForm";
+import ProductSkeleton from "../../../custom_components/ProductSkeleton";
 import type { Product } from "../../../types/product";
 
 function getMessages(error: unknown, fallback: string): string[]
@@ -21,7 +22,7 @@ function getMessages(error: unknown, fallback: string): string[]
 export default function EditProductPage()
 {
     return (
-        <Suspense fallback={<p role="status">Loading...</p>}>
+        <Suspense fallback={<ProductSkeleton count={1} />}>
             <EditProduct />
         </Suspense>
     );
@@ -114,7 +115,7 @@ function EditProduct()
             )}
 
             {!product && errors.length === 0 && (
-                <p role="status">Loading...</p>
+                <ProductSkeleton count={1} />
             )}
 
             {product && (
