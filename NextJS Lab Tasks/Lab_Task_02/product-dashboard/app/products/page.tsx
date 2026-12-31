@@ -14,6 +14,7 @@ export default function ProductsPage()
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [keyword, setKeyword] = useState("");
+    const [query, setQuery] = useState({ keyword: "" });
     const [deleteError, setDeleteError] = useState("");
     const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -21,51 +22,60 @@ export default function ProductsPage()
         new Set(allProducts.map((product) => product.category))
     );
 
-    async function getProducts(search: string = "")
-    {
-        try
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        const hasKeyword = query.keyword !== "";
+
+        async function getProducts()
         {
-            const url = "http://localhost:4000/products";
-
-            if (search === "")
+            try
             {
-                const response = await axios.get<Product[]>(url);
+                const url = "http://localhost:4000/products";
 
-                setProducts(response.data);
-                setAllProducts(response.data);
-            }
-            else
-            {
                 const response = await axios.get<Product[]>(
-                    `${url}/search`,
+                    hasKeyword ? `${url}/search` : url,
                     {
-                        params: { keyword: search }
+                        signal,
+                        params: hasKeyword ? query : undefined
                     }
                 );
 
+                if (signal.aborted) return;
+
                 setProducts(response.data);
+
+                if (!hasKeyword)
+                {
+                    setAllProducts(response.data);
+                }
+            }
+            catch
+            {
+                if (signal.aborted) return;
+                setError("Failed to load products");
+            }
+            finally
+            {
+                if (!signal.aborted)
+                {
+                    setLoading(false);
+                }
             }
         }
-        catch
-        {
-            setError("Failed to load products");
-        }
-        finally
-        {
-            setLoading(false);
-        }
-    }
 
-    useEffect(() => {
         getProducts();
-    }, []);
+
+        return () => controller.abort();
+    }, [query]);
 
     function searchProducts()
     {
         setLoading(true);
         setError("");
         setDeleteError("");
-        getProducts(keyword.trim());
+        // A new query lets the same search run again after a failed request.
+        setQuery({ keyword: keyword.trim() });
     }
 
     function updateProduct(updatedProduct: Product)
